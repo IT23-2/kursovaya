@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ f.file_name }}{% endblock %}
+{% block content %}
+<h1>{{ f.file_name }}</h1>
+<div class="grid g2">
+  <div class="card">
+    <h3>Метаданные</h3>
+    <dl class="meta">
+      <dt>Путь</dt><dd>{{ f.file_path }}</dd>
+      <dt>Объём</dt><dd>{{ f.size_bytes|mb }} МБ ({{ "{:,}".format(f.size_bytes).replace(',', ' ') }} байт)</dd>
+      <dt>SHA-256</dt><dd class="small">{{ f.sha256 }}</dd>
+      <dt>Владелец</dt><dd>{{ f.owner or '—' }}</dd>
+      <dt>Категория</dt><dd>{{ f.category.name if f.category else '—' }}{% if f.category %} <span class="muted">(срок {{ f.category.retention_days }} дн.)</span>{% endif %}</dd>
+      <dt>Описание</dt><dd>{{ f.title or '—' }}</dd>
+      <dt>Создан / изменён</dt><dd>{{ f.fs_created_at|dt }} / {{ f.fs_modified_at|dt }}</dd>
+      <dt>Последнее обращение</dt><dd>{{ f.fs_accessed_at|dt }}</dd>
+      <dt>Контейнер / кодек</dt><dd>{{ f.container or '—' }} / {{ f.video_codec or '—' }}</dd>
+      <dt>Разрешение, частота</dt><dd>{{ f.resolution }}, {{ f.fps|num(2) }} к/с</dd>
+      <dt>Длительность, битрейт</dt><dd>{{ f.duration_s|num(2) }} с, {{ f.bitrate_kbps or '—' }} кбит/с</dd>
+      <dt>Статус</dt><dd>{{ STATUSES[f.status] }}</dd>
+      <dt>Сканирован</dt><dd>{{ f.scanned_at|dt }}</dd>
+    </dl>
+    {% if issues %}<p><span class="badge bad">Проблемы качества:</span> {{ issues|join('; ') }}</p>{% endif %}
+    {% if dup_group %}<p><span class="badge keep">Дубликат</span> Такая же SHA-256 у файлов:
+      {% for x in [dup_group.original] + dup_group.copies if x.id != f.id %}<a href="{{ url_for('file_detail', fid=x.id) }}">{{ x.file_name }}</a>{{ ', ' if not loop.last }}{% endfor %}
+      {% if f.duplicate_of %}<br><span class="muted">Подтверждён как копия файла «{{ f.duplicate_of.file_name }}».</span>{% endif %}</p>{% endif %}
+    {% if current_user.role in ('admin','archivist') %}
+    <div class="actions">
+      <a class="btn secondary" href="{{ url_for('file_edit', fid=f.id) }}">Редактировать</a>
+      {% if f.is_valid and f.status in ('active','archived') %}
+      <form class="inline" method="post" action="{{ url_for('file_compress', fid=f.id) }}"><button>Сжать H.264 и H.265</button></form>{% endif %}
+      {% if dup_group and dup_group.original.id != f.id and not f.duplicate_of_id %}
+      <form class="inline" method="post" action="{{ url_for('file_mark_duplicate', fid=f.id) }}">
+        <input type="hidden" name="original_id" value="{{ dup_group.original.id }}"><button class="secondary">Подтвердить дубликат</button></form>{% endif %}
+      {% if f.status == 'active' %}
+      <form class="inline" method="post" action="{{ url_for('file_archive', fid=f.id) }}"><button class="secondary">В архив</button></form>
+      <form class="inline" method="post" action="{{ url_for('file_request_delete', fid=f.id) }}"><button class="secondary">Запросить удаление</button></form>{% endif %}
+      <form class="inline" method="post" action="{{ url_for('file_delete', fid=f.id) }}" onsubmit="return confirm('Удалить запись из реестра? Файл на диске останется.')">
+        <button class="danger">Удалить запись</button></form>
+    </div>{% endif %}
+  </div>
+  <div class="card">
+    <h3>Рекомендация по хранению</h3>
+    {% if f.recommendation %}
+      <p><span class="badge {{ f.recommendation }}" style="font-size:15px">{{ {'h264':'Сжать H.264','h265':'Сжать H.265','keep':'Оставить исходный файл'}[f.recommendation] }}</span></p>
+      <p>{{ f.recommendation_note }}</p>
+    {% else %}<p class="muted">Сжатие ещё не выполнялось.</p>{% endif %}
+    <h3>Прогоны сжатия</h3>
+    {% if f.experiments %}
+    <div class="table-wrap"><table>
+      <tr><th>Кодек</th><th class="num">CRF</th><th class="num">Объём, МБ</th><th class="num">Экономия, %</th>
+        <th class="num">Время, с</th><th class="num">PSNR, дБ</th><th class="num">SSIM</th><th class="num">Энергия, Вт·ч</th></tr>
+      {% for e in f.experiments %}
+      <tr><td>{{ e.codec|upper }}</td><td class="num">{{ e.crf }}</td>
+        {% if e.status == 'ok' %}
+        <td class="num">{{ e.output_size_bytes|mb }}</td><td class="num">{{ e.savings_pct|num(1) }}</td>
+        <td class="num">{{ e.encode_time_s|num(1) }}</td><td class="num">{{ e.psnr_db|num(2) }}</td>
+        <td class="num">{{ e.ssim|num(4) }}</td><td class="num">{{ (energy(e.encode_time_s)*1000)|num(3) }}</td>
+        {% else %}<td colspan="6"><span class="badge bad">ошибка</span> {{ e.error_message }}</td>{% endif %}</tr>
+      {% endfor %}
+    </table></div>
+    {% else %}<p class="muted">Нет прогонов.</p>{% endif %}
+  </div>
+</div>
+{% if probe %}<div class="card"><h3>Ответ FFprobe (документ из TinyDB, коллекция probe_raw)</h3><pre>{{ probe }}</pre></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Реестр{% endblock %}
+{% macro sort_link(key, label) -%}
+  {%- set args = request.args.to_dict() -%}
+  {%- set desc = args.get('sort') == key and args.get('order') != 'desc' -%}
+  {%- set _ = args.update({'sort': key, 'order': 'desc' if desc else 'asc', 'page': 1}) -%}
+  <a href="{{ url_for('files', **args) }}">{{ label }}{% if request.args.get('sort') == key %} {{ '▼' if request.args.get('order') == 'desc' else '▲' }}{% endif %}</a>
+{%- endmacro %}
+{% block content %}
+<h1>Реестр видеофайлов</h1>
+<form class="card" method="get">
+  <div class="form-grid">
+    <div><label>Имя или описание</label><input type="text" name="q" value="{{ request.args.q or '' }}"></div>
+    <div><label>Тип (расширение)</label><select name="ext"><option value="">любой</option>
+      {% for e in exts %}<option {{ 'selected' if request.args.ext==e }}>{{ e }}</option>{% endfor %}</select></div>
+    <div><label>Видеокодек</label><select name="codec"><option value="">любой</option>
+      {% for c in codecs %}<option {{ 'selected' if request.args.codec==c }}>{{ c }}</option>{% endfor %}</select></div>
+    <div><label>Категория</label><select name="category"><option value="">любая</option><option value="none" {{ 'selected' if request.args.category=='none' }}>без категории</option>
+      {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if request.args.category==c.id|string }}>{{ c.name }}</option>{% endfor %}</select></div>
+    <div><label>Владелец</label><input type="text" name="owner" value="{{ request.args.owner or '' }}"></div>
+    <div><label>Статус</label><select name="status"><option value="">любой</option>
+      {% for k, v in STATUSES.items() %}<option value="{{ k }}" {{ 'selected' if request.args.status==k }}>{{ v }}</option>{% endfor %}</select></div>
+    <div><label>Объём от, МБ</label><input type="text" name="size_min" value="{{ request.args.size_min or '' }}"></div>
+    <div><label>Объём до, МБ</label><input type="text" name="size_max" value="{{ request.args.size_max or '' }}"></div>
+    <div><label>Последнее обращение после</label><input type="date" name="accessed_after" value="{{ request.args.accessed_after or '' }}"></div>
+    <div><label>Последнее обращение до</label><input type="date" name="accessed_before" value="{{ request.args.accessed_before or '' }}"></div>
+    <div><label>Рекомендация</label><select name="rec"><option value="">любая</option>
+      {% for k, v in [('h264','H.264'),('h265','H.265'),('keep','оставить исходный')] %}<option value="{{ k }}" {{ 'selected' if request.args.rec==k }}>{{ v }}</option>{% endfor %}</select></div>
+    <div><button type="submit">Найти</button> <a class="btn secondary" href="{{ url_for('files') }}">Сбросить</a></div>
+  </div>
+</form>
+<div class="actions">
+  {% if current_user.role in ('admin','archivist') %}<a class="btn" href="{{ url_for('file_new') }}">Добавить файл</a>{% endif %}
+  <a class="btn secondary" href="{{ url_for('files_csv', **request.args) }}">Выгрузить в CSV</a>
+  <span class="muted" style="align-self:center">Найдено записей: {{ page.total }}</span>
+</div>
+{% if page.items %}
+<form method="post" action="{{ url_for('compress_batch') }}">
+<div class="table-wrap"><table>
+  <tr>{% if current_user.role in ('admin','archivist') %}<th></th>{% endif %}
+    <th>{{ sort_link('id','№') }}</th><th>{{ sort_link('name','Имя файла') }}</th><th class="num">{{ sort_link('size','Объём, МБ') }}</th>
+    <th>{{ sort_link('codec','Кодек') }}</th><th>Разрешение</th><th class="num">{{ sort_link('duration','Длит., с') }}</th>
+    <th>Категория</th><th>{{ sort_link('owner','Владелец') }}</th><th>{{ sort_link('modified','Изменён') }}</th>
+    <th>{{ sort_link('accessed','Обращение') }}</th><th>{{ sort_link('status','Статус') }}</th><th>Рекомендация</th></tr>
+  {% for f in page.items %}
+  <tr>
+    {% if current_user.role in ('admin','archivist') %}<td><input type="checkbox" name="ids" value="{{ f.id }}"></td>{% endif %}
+    <td>{{ f.id }}</td>
+    <td><a href="{{ url_for('file_detail', fid=f.id) }}">{{ f.file_name }}</a>{% if not f.is_valid %} <span class="badge bad">не читается</span>{% endif %}</td>
+    <td class="num">{{ f.size_bytes|mb }}</td><td>{{ f.video_codec or '—' }}</td><td>{{ f.resolution }}</td>
+    <td class="num">{{ f.duration_s|num(1) }}</td><td>{{ f.category.name if f.category else '—' }}</td>
+    <td>{{ f.owner or '—' }}</td><td>{{ f.fs_modified_at|dt }}</td><td>{{ f.fs_accessed_at|dt }}</td>
+    <td>{{ STATUSES[f.status] }}</td>
+    <td>{% if f.recommendation %}<span class="badge {{ f.recommendation }}">{{ {'h264':'H.264','h265':'H.265','keep':'оставить'}[f.recommendation] }}</span>{% else %}—{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% if current_user.role in ('admin','archivist') %}
+<div class="actions"><button type="submit">Сжать отмеченные (H.264 и H.265) и сравнить</button>
+  <span class="muted small" style="align-self:center">Сжатие выполняется сразу; на коротких видео — от нескольких секунд до минуты на файл.</span></div>
+{% endif %}
+</form>
+<div class="pager">
+  {% set args = request.args.to_dict() %}
+  {% if page.has_prev %}{% set _ = args.update({'page': page.prev_num}) %}<a class="btn secondary" href="{{ url_for('files', **args) }}">← Назад</a>{% endif %}
+  <span>Страница {{ page.page }} из {{ page.pages }}</span>
+  {% if page.has_next %}{% set _ = args.update({'page': page.next_num}) %}<a class="btn secondary" href="{{ url_for('files', **args) }}">Вперёд →</a>{% endif %}
+</div>
+{% else %}
+<div class="card">Ничего не найдено. Измените условия поиска{% if current_user.role in ('admin','archivist') %} или <a href="{{ url_for('scan') }}">просканируйте каталог</a>{% endif %}.</div>
+{% endif %}
+{% endblock %}

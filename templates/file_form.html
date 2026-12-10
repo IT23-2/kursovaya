@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Редактирование' if f else 'Новый файл' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Редактирование: ' ~ f.file_name if f else 'Добавить файл в реестр' }}</h1>
+<form class="card" method="post" style="max-width:640px">
+  {% if not f %}<p><label>Полный путь к видеофайлу</label><input type="text" name="path" required placeholder="C:\MediaArchive\news\vypusk.mp4">
+    <span class="small muted">Метаданные, SHA-256 и параметры видео будут прочитаны автоматически.</span></p>{% endif %}
+  <p><label>Владелец (редакция, подразделение)</label><input type="text" name="owner" maxlength="100" value="{{ f.owner if f and f.owner else '' }}"></p>
+  <p><label>Категория</label><select name="category_id"><option value="">— не выбрана —</option>
+    {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if f and f.category_id == c.id }}>{{ c.name }} ({{ c.retention_days }} дн.)</option>{% endfor %}</select></p>
+  <p><label>Название / описание материала</label><input type="text" name="title" maxlength="255" value="{{ f.title if f and f.title else '' }}"></p>
+  <button type="submit">Сохранить</button>
+  <a class="btn secondary" href="{{ url_for('file_detail', fid=f.id) if f else url_for('files') }}">Отмена</a>
+</form>
+{% endblock %}

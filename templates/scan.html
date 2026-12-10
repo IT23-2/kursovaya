@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Сканирование{% endblock %}
+{% block content %}
+<h1>Подключение каталога и сканирование</h1>
+<form class="card" method="post" style="max-width:720px">
+  <p><label>Каталог с видеофайлами (обходится вместе с подпапками)</label>
+    <input type="text" name="root" required placeholder="C:\MediaArchive" value="{{ request.form.root or '' }}"></p>
+  <p class="small muted">Для каждого файла с расширением {{ '.mp4, .mov, .mkv, .avi, .mxf, .mpg, .ts…' }} читаются сведения файловой системы,
+    вычисляется SHA-256 и вызывается FFprobe. Повторное сканирование обновляет записи и сохраняет введённые вручную поля.
+    Дата последнего обращения к файлам при сканировании не изменяется.</p>
+  <button type="submit">Сканировать</button>
+</form>
+{% if stats %}
+<div class="card">
+  <h3>Результат</h3>
+  <p>Найдено видеофайлов: <b>{{ stats.found }}</b>; добавлено: <b>{{ stats.added }}</b>; обновлено: <b>{{ stats.updated }}</b>;
+    не прочитано FFprobe: <b>{{ stats.invalid }}</b>.</p>
+  {% if stats.errors %}<p class="flash error">Ошибки доступа: {{ stats.errors|join('; ') }}</p>{% endif %}
+  <a class="btn" href="{{ url_for('files') }}">Открыть реестр</a>
+</div>
+{% endif %}
+{% endblock %}

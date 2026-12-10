@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Избыточность{% endblock %}
+{% block content %}
+<h1>Избыточность и неактуальные данные</h1>
+<div class="grid g4">
+  <div class="kpi"><div class="label">Дубликаты (по SHA-256)</div><div class="value">{{ r.duplicate_bytes|mb }} МБ</div><div class="sub">{{ (r.K_dup*100)|num(1) }} % объёма</div></div>
+  <div class="kpi"><div class="label">Старые версии</div><div class="value">{{ r.version_bytes|mb }} МБ</div><div class="sub">{{ (r.K_ver*100)|num(1) }} % объёма</div></div>
+  <div class="kpi"><div class="label">«Тёмные» данные (&gt; {{ dark_days }} дн.)</div><div class="value">{{ r.dark_bytes|mb }} МБ</div><div class="sub">{{ (r.K_dark*100)|num(1) }} % объёма</div></div>
+  <div class="kpi"><div class="label">Истёк срок хранения</div><div class="value">{{ r.expired_bytes|mb }} МБ</div><div class="sub">{{ (r.K_exp*100)|num(1) }} % объёма</div></div>
+</div>
+
+<h2>Дубликаты</h2>
+{% if r.duplicates %}<div class="table-wrap"><table>
+  <tr><th>Оригинал</th><th>Копии</th><th class="num">Высвобождается, МБ</th><th>SHA-256</th></tr>
+  {% for g in r.duplicates %}<tr><td><a href="{{ url_for('file_detail', fid=g.original.id) }}">{{ g.original.file_name }}</a></td>
+    <td>{% for c in g.copies %}<a href="{{ url_for('file_detail', fid=c.id) }}">{{ c.file_name }}</a>{% if c.duplicate_of_id %} <span class="badge good">подтверждён</span>{% endif %}{{ '<br>'|safe if not loop.last }}{% endfor %}</td>
+    <td class="num">{{ g.redundant_bytes|mb }}</td><td class="small muted">{{ g.sha256[:16] }}…</td></tr>{% endfor %}
+</table></div>{% else %}<p class="muted">Дубликатов не найдено.</p>{% endif %}
+
+<h2>Версии одного материала</h2>
+<p class="small muted">Одинаковое имя без суффиксов _v2, _final, copy, (1) и одинаковое разрешение при разных контрольных суммах.</p>
+{% if r.versions %}<div class="table-wrap"><table>
+  <tr><th>Материал</th><th>Версии (от старой к новой)</th><th class="num">Объём старых версий, МБ</th></tr>
+  {% for g in r.versions %}<tr><td>{{ g.name }}</td><td>{% for f in g.files %}<a href="{{ url_for('file_detail', fid=f.id) }}">{{ f.file_name }}</a> ({{ f.duration_s|num(1) }} с){{ ' → ' if not loop.last }}{% endfor %}</td>
+    <td class="num">{{ g.older_bytes|mb }}</td></tr>{% endfor %}
+</table></div>{% else %}<p class="muted">Версий не найдено.</p>{% endif %}
+
+<h2>Кандидаты на архивирование или удаление</h2>
+{% set cands = [] %}
+{% for g in r.duplicates %}{% for c in g.copies %}{% set _ = cands.append((c, 'дубликат файла «' ~ g.original.file_name ~ '»', 'удалить')) %}{% endfor %}{% endfor %}
+{% for f in r.dark %}{% set _ = cands.append((f, '«тёмные» данные: последнее обращение ' ~ (f.fs_accessed_at|dt), 'перевести в архив')) %}{% endfor %}
+{% for f in r.expired %}{% set _ = cands.append((f, 'истёк срок хранения категории «' ~ f.category.name ~ '» (' ~ f.category.retention_days ~ ' дн.)', 'удалить' if f.category.expiry_action == 'delete' else 'перевести в архив')) %}{% endfor %}
+{% if cands %}<div class="table-wrap"><table>
+  <tr><th>Файл</th><th>Причина</th><th>Предлагаемое действие</th><th class="num">Объём, МБ</th></tr>
+  {% for f, why, act in cands %}<tr><td><a href="{{ url_for('file_detail', fid=f.id) }}">{{ f.file_name }}</a></td><td>{{ why }}</td><td>{{ act }}</td><td class="num">{{ f.size_bytes|mb }}</td></tr>{% endfor %}
+</table></div>
+<p class="small muted">Если файл попадает в несколько групп, в итоговых метриках его объём учитывается один раз: дубликат → неактуальный → неоптимально закодированный.</p>
+{% else %}<p class="muted">Кандидатов нет.</p>{% endif %}
+{% endblock %}
