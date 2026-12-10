@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Сравнение кодеков{% endblock %}
+{% block content %}
+<h1>Сравнение H.264 и H.265</h1>
+<div class="card small">
+  <b>Правила рекомендации:</b> вариант допустим, если сжатие без ошибок, PSNR ≥ {{ s.psnr_min|num(0) }} дБ и экономия ≥ {{ s.savings_min|num(0) }} %.
+  Нет допустимых — оставить исходный файл; один — он; оба — H.265, если он экономит больше H.264 на {{ s.savings_gap|num(0) }} п. п. и более, иначе H.264.
+  <a href="{{ url_for('experiments_csv') }}">Выгрузить все прогоны в CSV</a>.
+</div>
+{% if rows %}
+<div class="table-wrap"><table>
+  <tr><th rowspan="2">Файл</th><th rowspan="2">Исходный кодек</th><th class="num" rowspan="2">Объём, МБ</th>
+    <th colspan="4" style="text-align:center">H.264</th><th colspan="4" style="text-align:center">H.265</th><th rowspan="2">Рекомендация</th></tr>
+  <tr><th class="num">Экономия, %</th><th class="num">Время, с</th><th class="num">PSNR, дБ</th><th class="num">SSIM</th>
+    <th class="num">Экономия, %</th><th class="num">Время, с</th><th class="num">PSNR, дБ</th><th class="num">SSIM</th></tr>
+  {% for row in rows %}{% set f = row.file %}
+  <tr><td><a href="{{ url_for('file_detail', fid=f.id) }}">{{ f.file_name }}</a></td><td>{{ f.video_codec }}</td>
+    <td class="num">{{ f.size_bytes|mb }}</td>
+    {% for c in ['h264','h265'] %}{% set e = row.runs[c] %}
+      {% if e %}<td class="num">{{ e.savings_pct|num(1) }}</td><td class="num">{{ e.encode_time_s|num(1) }}</td>
+      <td class="num">{{ e.psnr_db|num(2) }}</td><td class="num">{{ e.ssim|num(4) }}</td>
+      {% else %}<td colspan="4" class="muted">—</td>{% endif %}
+    {% endfor %}
+    <td>{% if f.recommendation %}<span class="badge {{ f.recommendation }}">{{ {'h264':'H.264','h265':'H.265','keep':'оставить'}[f.recommendation] }}</span>{% endif %}</td></tr>
+  {% endfor %}
+</table></div>
+<div class="grid g2" style="margin-top:14px">
+  <div class="card"><h3>Экономия объёма, %</h3><div class="chart-box"><canvas id="sav"></canvas></div></div>
+  <div class="card"><h3>Время сжатия, с</h3><div class="chart-box"><canvas id="tim"></canvas></div></div>
+  <div class="card"><h3>Качество PSNR, дБ</h3><div class="chart-box"><canvas id="psnr"></canvas></div></div>
+  <div class="card"><h3>Итоговые рекомендации</h3><div class="chart-box"><canvas id="rec"></canvas></div></div>
+</div>
+{% else %}
+<div class="card">Прогонов сжатия ещё нет. Отметьте файлы в <a href="{{ url_for('files') }}">реестре</a> и нажмите «Сжать отмеченные».</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if rows %}
+<script>
+const labels = {{ rows|map(attribute='file')|map(attribute='file_name')|list|tojson }};
+const R = [{% for row in rows %}{h264: {{ [row.runs.h264.savings_pct, row.runs.h264.encode_time_s, row.runs.h264.psnr_db]|tojson if row.runs.h264 else 'null' }},
+  h265: {{ [row.runs.h265.savings_pct, row.runs.h265.encode_time_s, row.runs.h265.psnr_db]|tojson if row.runs.h265 else 'null' }}},{% endfor %}];
+const recs = {{ rows|map(attribute='file')|map(attribute='recommendation')|list|tojson }};
+function bars(id, idx){ new Chart(document.getElementById(id), {type:'bar', data:{labels:labels.map(s=>s.length>22?s.slice(0,21)+'…':s),
+  datasets:[{label:'H.264', data:R.map(r=>r.h264?r.h264[idx]:null), backgroundColor:'#1f4e8c'},
+            {label:'H.265', data:R.map(r=>r.h265?r.h265[idx]:null), backgroundColor:'#2e8b57'}]},
+  options:{maintainAspectRatio:false, scales:{x:{ticks:{autoSkip:false, maxRotation:60, minRotation:40}}}}}); }
+bars('sav',0); bars('tim',1); bars('psnr',2);
+const cnt = {h264:0, h265:0, keep:0}; recs.forEach(r=>{ if(r) cnt[r]++; });
+new Chart(document.getElementById('rec'), {type:'doughnut', data:{labels:['H.264','H.265','оставить исходный'],
+  datasets:[{data:[cnt.h264,cnt.h265,cnt.keep], backgroundColor:['#1f4e8c','#2e8b57','#c07a12']}]}, options:{maintainAspectRatio:false}});
+</script>
+{% endif %}
+{% endblock %}
