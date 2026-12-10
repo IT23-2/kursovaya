@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Дашборд{% endblock %}
+{% block content %}
+<h1>Дашборд</h1>
+{% if not ffmpeg_ok %}<div class="flash error">FFmpeg не найден в PATH — сканирование и сжатие недоступны.</div>{% endif %}
+<div class="grid g4">
+  <div class="kpi"><div class="label">Интегральный индекс экологичности</div>
+    <div class="value">{{ r.eco_index|num(1) }}</div>
+    <div class="sub">{% if r.eco_index >= 80 %}высокая{% elif r.eco_index >= 60 %}средняя{% else %}требуется оптимизация{% endif %} · из 100</div></div>
+  <div class="kpi"><div class="label">Файлов в хранилище</div><div class="value">{{ r.files_count }}</div>
+    <div class="sub">{{ r.total_bytes|mb }} МБ</div></div>
+  <div class="kpi"><div class="label">Избыточный и неактуальный объём</div><div class="value">{{ (r.waste_share*100)|num(1) }} %</div>
+    <div class="sub">{{ r.waste_bytes|mb }} МБ можно высвободить</div></div>
+  <div class="kpi"><div class="label">Пользователей / прогонов сжатия</div><div class="value">{{ users_count }} / {{ exp_count }}</div>
+    <div class="sub">протестировано файлов: {{ r.tested_count }}</div></div>
+</div>
+<div class="grid g4" style="margin-top:14px">
+  <div class="kpi"><div class="label">Стоимость хранения</div><div class="value">{{ r.cost_month|num(2) }} ₽/мес</div>
+    <div class="sub">из них лишнее: {{ r.waste_cost_month|num(2) }} ₽</div></div>
+  <div class="kpi"><div class="label">Энергопотребление хранения</div><div class="value">{{ (r.energy_year*1000)|num(2) }} Вт·ч/год</div>
+    <div class="sub">из них лишнее: {{ (r.waste_energy_year*1000)|num(2) }} Вт·ч</div></div>
+  <div class="kpi"><div class="label">Дубликаты</div><div class="value">{{ (r.K_dup*100)|num(1) }} %</div>
+    <div class="sub">{{ r.duplicate_bytes|mb }} МБ</div></div>
+  <div class="kpi"><div class="label">Проблемы качества данных</div><div class="value">{{ (r.quality_issue_share*100)|num(0) }} %</div>
+    <div class="sub">записей: {{ r.problem_count }} из {{ r.files_count }}</div></div>
+</div>
+<div class="grid g2" style="margin-top:14px">
+  <div class="card"><h3>Объём по видеокодекам, МБ</h3><div class="chart-box"><canvas id="byCodec"></canvas></div></div>
+  <div class="card"><h3>Объём по категориям, МБ</h3><div class="chart-box"><canvas id="byCat"></canvas></div></div>
+</div>
+<div class="card"><h3>Динамика интегрального индекса (сохранённые снимки)</h3>
+  {% if snaps %}<div class="chart-box"><canvas id="dyn"></canvas></div>
+  {% else %}<p class="muted">Снимков ещё нет — сохраните первый на странице «Экологичность».</p>{% endif %}</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const MB = 1024*1024;
+const palette = ['#1f4e8c','#2e8b57','#c07a12','#7b4fa0','#b23a48','#3a8fb7','#6b7b8c','#a6a11e'];
+const codec = {{ r.distribution.get('codec', {})|tojson }};
+const cat = {{ r.distribution.get('category', {})|tojson }};
+function pie(id, data){ new Chart(document.getElementById(id), {type:'doughnut', data:{labels:Object.keys(data),
+  datasets:[{data:Object.values(data).map(v=>+(v/MB).toFixed(2)), backgroundColor:palette}]},
+  options:{maintainAspectRatio:false, plugins:{legend:{position:'right'}}}}); }
+pie('byCodec', codec); pie('byCat', cat);
+{% if snaps %}
+new Chart(document.getElementById('dyn'), {type:'line', data:{
+  labels: {{ snaps|map(attribute='created_at')|map('dt')|list|tojson }},
+  datasets:[{label:'Индекс', data: {{ snaps|map(attribute='eco_index')|list|tojson }}, borderColor:'#1f4e8c', tension:.2}]},
+  options:{maintainAspectRatio:false, scales:{y:{min:0,max:100}}}});
+{% endif %}
+</script>
+{% endblock %}

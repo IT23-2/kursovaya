@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Экологичность данных{% endblock %}
+{% block content %}
+<h1>Оценка экологичности данных медиаархива</h1>
+<div class="grid g3">
+  <div class="card"><div class="muted">Интегральный индекс экологичности</div>
+    <div class="index-big">{{ r.eco_index|num(1) }}</div>
+    <div class="index-scale">{% if r.eco_index >= 80 %}высокая экологичность{% elif r.eco_index >= 60 %}средняя экологичность{% else %}требуется оптимизация{% endif %}
+      · шкала: ≥ 80 высокая, 60–79 средняя, &lt; 60 низкая</div>
+    <p class="small muted">При равных весах (0,25): {{ r.eco_index_equal|num(1) }}. Прогноз после мер: <b>{{ r.forecast.eco_index|num(1) }}</b>.</p>
+    {% if current_user.role in ('admin','archivist') %}
+    <form method="post"><button type="submit">Сохранить снимок метрик</button></form>{% endif %}
+  </div>
+  <div class="card"><h3>Оценки групп (0 — плохо, 1 — хорошо)</h3>
+    <table>
+      <tr><th>Группа</th><th class="num">Оценка s</th><th class="num">Вес w</th><th class="num">w·s·100</th></tr>
+      {% for k, name in [('opt','Оптимальность кодирования'),('red','Избыточность'),('act','Актуальность'),('qual','Качество данных')] %}
+      <tr><td>{{ name }}</td><td class="num">{{ r.s[k]|num(4) }}</td><td class="num">{{ r.weights[k]|num(2) }}</td><td class="num">{{ (r.s[k]*r.weights[k]*100)|num(2) }}</td></tr>{% endfor %}
+    </table></div>
+  <div class="card"><h3>Стоимость и энергия хранения</h3>
+    <dl class="meta">
+      <dt>Объём (V)</dt><dd>{{ r.total_bytes|mb }} МБ, файлов {{ r.files_count }}</dd>
+      <dt>Стоимость</dt><dd>{{ r.cost_month|num(2) }} ₽/мес (лишнее: {{ r.waste_cost_month|num(2) }} ₽)</dd>
+      <dt>Энергия</dt><dd>{{ (r.energy_year*1000)|num(3) }} Вт·ч/год (лишнее: {{ (r.waste_energy_year*1000)|num(3) }})</dd>
+      <dt>Удельно, e</dt><dd>{{ r.e_tb_year|num(3) }} кВт·ч/ТБ·год</dd>
+      <dt>Доля лишнего объёма</dt><dd>{{ (r.waste_share*100)|num(1) }} %</dd>
+    </dl></div>
+</div>
+
+<h2>Метрики по группам</h2>
+<div class="table-wrap"><table>
+  <tr><th>Группа</th><th>Метрика</th><th class="num">Значение</th></tr>
+  <tr><td>Объёмные</td><td>Общий объём / число файлов</td><td class="num">{{ r.total_bytes|mb }} МБ / {{ r.files_count }}</td></tr>
+  <tr><td></td><td>Средний / максимальный возраст файлов</td><td class="num">{{ r.age_avg_days|num(0) }} / {{ r.age_max_days }} дн.</td></tr>
+  <tr><td>Избыточность</td><td>Доля дубликатов K<sub>дуб</sub></td><td class="num">{{ (r.K_dup*100)|num(2) }} %</td></tr>
+  <tr><td></td><td>Доля старых версий K<sub>вер</sub></td><td class="num">{{ (r.K_ver*100)|num(2) }} %</td></tr>
+  <tr><td></td><td>Коэффициент сжимаемости K<sub>сж</sub> (объём после / до по рекомендованным)</td><td class="num">{{ r.K_comp|num(4) if r.K_comp is not none else '—' }}</td></tr>
+  <tr><td>Актуальность</td><td>Доля «тёмных» данных K<sub>тд</sub></td><td class="num">{{ (r.K_dark*100)|num(2) }} %</td></tr>
+  <tr><td></td><td>Доля с истёкшим сроком хранения K<sub>ист</sub></td><td class="num">{{ (r.K_exp*100)|num(2) }} %</td></tr>
+  <tr><td>Качество</td><td>Записи с незаполненными обязательными полями</td><td class="num">{{ (r.share_empty*100)|num(1) }} %</td></tr>
+  <tr><td></td><td>Не прошедшие верификацию (FFprobe)</td><td class="num">{{ (r.share_invalid*100)|num(1) }} %</td></tr>
+  <tr><td></td><td>Аномальные значения</td><td class="num">{{ (r.share_anomaly*100)|num(1) }} %</td></tr>
+  <tr><td>Оптимальность</td><td>Высвобождаемый объём при перекодировании V<sub>эк</sub></td><td class="num">{{ r.potential_savings_bytes|mb }} МБ</td></tr>
+</table></div>
+
+<h2>Рекомендации и прогноз эффекта</h2>
+<div class="table-wrap"><table>
+  <tr><th>Мера</th><th>Подробности</th><th class="num">Высвобождается, МБ</th><th class="num">Экономия, ₽/мес</th><th class="num">Экономия, Вт·ч/год</th></tr>
+  {% for x in r.recommendations %}<tr><td>{{ x.title }}</td><td class="small">{{ x.detail }}</td><td class="num">{{ x.bytes|mb }}</td>
+    <td class="num">{{ x.cost|num(2) }}</td><td class="num">{{ (x.energy*1000)|num(3) }}</td></tr>{% endfor %}
+</table></div>
+<p>Прогноз после удаления дубликатов, перекодирования и вывода неактуальных данных: объём {{ r.forecast.total_bytes|mb }} МБ
+  (−{{ r.forecast.saved_pct|num(1) }} %), стоимость {{ r.forecast.cost_month|num(2) }} ₽/мес, энергия {{ (r.forecast.energy_year*1000)|num(3) }} Вт·ч/год,
+  индекс {{ r.forecast.eco_index|num(1) }}.</p>
+
+<div class="grid g2">
+  <div class="card"><h3>Структура объёма, МБ</h3><div class="chart-box"><canvas id="struct"></canvas></div></div>
+  <div class="card"><h3>Динамика индекса</h3>{% if snaps %}<div class="chart-box"><canvas id="dyn"></canvas></div>{% else %}<p class="muted">Нет снимков.</p>{% endif %}
+    <p class="small"><a href="{{ url_for('metrics_csv') }}">Выгрузить снимки в CSV</a></p></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const MB = 1024*1024;
+const useful = {{ r.total_bytes - r.waste_bytes }};
+new Chart(document.getElementById('struct'), {type:'doughnut', data:{labels:['Полезный объём','Дубликаты','Неактуальные','Высвобождаемо сжатием'],
+  datasets:[{data:[useful, {{ r.duplicate_bytes }}, {{ r.inactive_bytes }}, {{ r.potential_savings_bytes }}].map(v=>+(v/MB).toFixed(2)),
+  backgroundColor:['#2e8b57','#b23a48','#c07a12','#1f4e8c']}]}, options:{maintainAspectRatio:false, plugins:{legend:{position:'right'}}}});
+{% if snaps %}
+new Chart(document.getElementById('dyn'), {type:'line', data:{labels: {{ snaps|map(attribute='created_at')|map('dt')|list|tojson }},
+  datasets:[{label:'Индекс', data: {{ snaps|map(attribute='eco_index')|list|tojson }}, borderColor:'#1f4e8c', tension:.2}]},
+  options:{maintainAspectRatio:false, scales:{y:{min:0,max:100}}}});
+{% endif %}
+</script>
+{% endblock %}
