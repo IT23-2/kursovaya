@@ -1,0 +1,13 @@
+# окружение и кэш
+venv/
+__pycache__/
+*.pyc
+
+# данные и секреты (создаются при запуске)
+instance/
+outputs/
+backups/
+archive/
+
+# тестовый набор видео генерируется скриптом tools/make_test_videos.py
+test_archive/
