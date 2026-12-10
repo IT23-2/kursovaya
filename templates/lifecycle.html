@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Сроки хранения{% endblock %}
+{% block content %}
+<h1>Управление сроками хранения</h1>
+<div class="card">
+  <h3>Правила хранения по категориям</h3>
+  <table><tr><th>Категория</th><th class="num">Срок, дней</th><th>По истечении</th><th>Описание</th></tr>
+  {% for c in categories %}<tr><td>{{ c.name }}</td><td class="num">{{ c.retention_days }}</td>
+    <td>{{ 'перевести в архив (автоматически)' if c.expiry_action=='archive' else 'удалить (после подтверждения администратором)' }}</td><td class="small">{{ c.description or '' }}</td></tr>{% endfor %}</table>
+  {% if current_user.role in ('admin','archivist') %}
+  <form method="post" style="margin-top:12px"><button>Проверить сроки хранения и применить правила</button></form>{% endif %}
+</div>
+{% if result %}<div class="card"><h3>Результат проверки</h3>
+  <p>Переведено в архив: {{ result.archived|length }}{% if result.archived %} ({{ result.archived|map(attribute='file_name')|join(', ') }}){% endif %}.
+  Создано запросов на удаление: {{ result.requested|length }}{% if result.requested %} ({{ result.requested|map(attribute='file_name')|join(', ') }}){% endif %}.</p>
+  {% if result.errors %}<p class="flash error">{{ result.errors|join('; ') }}</p>{% endif %}</div>{% endif %}
+
+<h2>Файлы с истёкшим сроком хранения</h2>
+{% if expired %}<div class="table-wrap"><table><tr><th>Файл</th><th>Категория</th><th>Изменён</th><th>Статус</th></tr>
+  {% for f in expired %}<tr><td><a href="{{ url_for('file_detail', fid=f.id) }}">{{ f.file_name }}</a></td><td>{{ f.category.name }}</td><td>{{ f.fs_modified_at|dt }}</td><td>{{ STATUSES[f.status] }}</td></tr>{% endfor %}
+</table></div>{% else %}<p class="muted">Нет.</p>{% endif %}
+
+<h2>Запросы на удаление</h2>
+{% if pending %}<div class="table-wrap"><table><tr><th>Файл</th><th class="num">Объём, МБ</th><th>Категория</th><th>Решение</th></tr>
+  {% for f in pending %}<tr><td><a href="{{ url_for('file_detail', fid=f.id) }}">{{ f.file_name }}</a></td><td class="num">{{ f.size_bytes|mb }}</td>
+    <td>{{ f.category.name if f.category else '—' }}</td>
+    <td>{% if current_user.role == 'admin' %}
+      <form class="inline" method="post" action="{{ url_for('lifecycle_decide', fid=f.id, action='confirm') }}" onsubmit="return confirm('Удалить файл с диска безвозвратно?')"><button class="danger">Подтвердить удаление</button></form>
+      <form class="inline" method="post" action="{{ url_for('lifecycle_decide', fid=f.id, action='reject') }}"><button class="secondary">Отклонить</button></form>
+      {% else %}<span class="muted">ожидает решения администратора</span>{% endif %}</td></tr>{% endfor %}
+</table></div>{% else %}<p class="muted">Запросов нет.</p>{% endif %}
+{% endblock %}
