@@ -1,0 +1,41 @@
+{
+ "incremental_without_full": [
+  "Ошибка: Сначала создайте полную копию"
+ ],
+ "full": [
+  "Создана полная копия: файлов 10, 254.4 МБ."
+ ],
+ "verify_full": [
+  "Проверка копии №1: совпало 10, повреждено 0, отсутствует 0."
+ ],
+ "incremental": [
+  "Изменения сохранены.",
+  "Создана инкрементальная копия: файлов 2, 0.2 МБ."
+ ],
+ "deleted_file": "zastavka_titry.mpg",
+ "restore": [
+  "Восстановление из копии №2: восстановлено 1 (zastavka_titry.mpg), без изменений 7, ошибок 0."
+ ],
+ "restored_sha_matches": true,
+ "verify_incremental": [
+  "Проверка копии №2: совпало 10, повреждено 0, отсутствует 0."
+ ],
+ "backups": [
+  {
+   "id": 1,
+   "type": "full",
+   "base": null,
+   "files": 10,
+   "mb": 254.39,
+   "verified": true
+  },
+  {
+   "id": 2,
+   "type": "incremental",
+   "base": 1,
+   "files": 2,
+   "mb": 0.19,
+   "verified": true
+  }
+ ]
+}

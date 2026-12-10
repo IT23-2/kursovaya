@@ -1,0 +1,556 @@
+{
+ "runs": [
+  {
+   "id": 1,
+   "seconds": 7.7,
+   "flash": [
+    "arhiv_1998_ocifrovka.avi: h264: 47.9 %, 2.5 с, PSNR 40.53 дБ; h265: 98.8 %, 3.2 с, PSNR 37.72 дБ. Рекомендация: h264."
+   ]
+  },
+  {
+   "id": 2,
+   "seconds": 26.1,
+   "flash": [
+    "efir_novosti_2026-03-14_master.mov: h264: 86.8 %, 6.2 с, PSNR 40.29 дБ; h265: 98.6 %, 12.2 с, PSNR 37.88 дБ. Рекомендация: h264."
+   ]
+  },
+  {
+   "id": 3,
+   "seconds": 14.0,
+   "flash": [
+    "intervyu_hevc.mp4: h264: -24.1 %, 2.7 с, PSNR 46.20 дБ; h265: 45.5 %, 8.4 с, PSNR 41.89 дБ. Рекомендация: h265."
+   ]
+  },
+  {
+   "id": 5,
+   "seconds": 20.2,
+   "flash": [
+    "promo_letnyaya_kampaniya_2019.mp4: h264: 19.9 %, 4.4 с, PSNR 44.39 дБ; h265: 83.8 %, 11.3 с, PSNR 40.08 дБ. Рекомендация: h265."
+   ]
+  },
+  {
+   "id": 6,
+   "seconds": 16.4,
+   "flash": [
+    "reportazh_smartfon.mp4: h264: 32.8 %, 3.3 с, PSNR 44.48 дБ; h265: 80.7 %, 9.4 с, PSNR 40.65 дБ. Рекомендация: h265."
+   ]
+  },
+  {
+   "id": 8,
+   "seconds": 25.1,
+   "flash": [
+    "sport_match_highlights.mp4: h264: 7.3 %, 6.1 с, PSNR 41.27 дБ; h265: 89.4 %, 12.4 с, PSNR 34.78 дБ. Рекомендация: keep."
+   ]
+  },
+  {
+   "id": 9,
+   "seconds": 19.9,
+   "flash": [
+    "sport_match_highlights_v2.mp4: h264: 15.1 %, 5.0 с, PSNR 42.08 дБ; h265: 91.3 %, 9.3 с, PSNR 35.79 дБ. Рекомендация: h264."
+   ]
+  },
+  {
+   "id": 10,
+   "seconds": 7.5,
+   "flash": [
+    "zastavka_titry.mpg: h264: 99.7 %, 1.3 с, PSNR 56.24 дБ; h265: 99.7 %, 4.4 с, PSNR 55.76 дБ. Рекомендация: h264."
+   ]
+  }
+ ],
+ "snapshot": {
+  "label": "после экспериментального сжатия",
+  "id": 2,
+  "eco_index": 69.97,
+  "s_opt": 0.34847737732067097,
+  "s_red": 0.9642804316349886,
+  "s_act": 0.9550376501133006,
+  "s_qual": 0.8,
+  "total_bytes": 289945077,
+  "files": 10,
+  "cost": 1.2832,
+  "energy": 0.002445
+ },
+ "experiments": [
+  {
+   "file": "arhiv_1998_ocifrovka.avi",
+   "src_codec": "mpeg4",
+   "src_bytes": 18495644,
+   "src_bitrate_kbps": 14737,
+   "resolution": "720×576",
+   "codec": "h264",
+   "crf": 23,
+   "out_bytes": 9637638,
+   "savings_pct": 47.89,
+   "time_s": 2.51,
+   "psnr": 40.532901,
+   "ssim": 0.945707,
+   "status": "ok"
+  },
+  {
+   "file": "arhiv_1998_ocifrovka.avi",
+   "src_codec": "mpeg4",
+   "src_bytes": 18495644,
+   "src_bitrate_kbps": 14737,
+   "resolution": "720×576",
+   "codec": "h265",
+   "crf": 28,
+   "out_bytes": 227139,
+   "savings_pct": 98.77,
+   "time_s": 3.18,
+   "psnr": 37.723441,
+   "ssim": 0.875447,
+   "status": "ok"
+  },
+  {
+   "file": "efir_novosti_2026-03-14_master.mov",
+   "src_codec": "prores",
+   "src_bytes": 120868775,
+   "src_bitrate_kbps": 96695,
+   "resolution": "1280×720",
+   "codec": "h264",
+   "crf": 23,
+   "out_bytes": 15994276,
+   "savings_pct": 86.77,
+   "time_s": 6.18,
+   "psnr": 40.286718,
+   "ssim": 0.936315,
+   "status": "ok"
+  },
+  {
+   "file": "efir_novosti_2026-03-14_master.mov",
+   "src_codec": "prores",
+   "src_bytes": 120868775,
+   "src_bitrate_kbps": 96695,
+   "resolution": "1280×720",
+   "codec": "h265",
+   "crf": 28,
+   "out_bytes": 1719158,
+   "savings_pct": 98.58,
+   "time_s": 12.22,
+   "psnr": 37.875435,
+   "ssim": 0.913401,
+   "status": "ok"
+  },
+  {
+   "file": "intervyu_hevc.mp4",
+   "src_codec": "hevc",
+   "src_bytes": 2965863,
+   "src_bitrate_kbps": 2372,
+   "resolution": "1280×720",
+   "codec": "h264",
+   "crf": 23,
+   "out_bytes": 3679654,
+   "savings_pct": -24.07,
+   "time_s": 2.66,
+   "psnr": 46.195257,
+   "ssim": 0.995271,
+   "status": "ok"
+  },
+  {
+   "file": "intervyu_hevc.mp4",
+   "src_codec": "hevc",
+   "src_bytes": 2965863,
+   "src_bitrate_kbps": 2372,
+   "resolution": "1280×720",
+   "codec": "h265",
+   "crf": 28,
+   "out_bytes": 1617219,
+   "savings_pct": 45.47,
+   "time_s": 8.37,
+   "psnr": 41.890779,
+   "ssim": 0.990035,
+   "status": "ok"
+  },
+  {
+   "file": "promo_letnyaya_kampaniya_2019.mp4",
+   "src_codec": "h264",
+   "src_bytes": 13036612,
+   "src_bitrate_kbps": 10429,
+   "resolution": "1280×720",
+   "codec": "h264",
+   "crf": 23,
+   "out_bytes": 10440070,
+   "savings_pct": 19.92,
+   "time_s": 4.39,
+   "psnr": 44.391947,
+   "ssim": 0.984508,
+   "status": "ok"
+  },
+  {
+   "file": "promo_letnyaya_kampaniya_2019.mp4",
+   "src_codec": "h264",
+   "src_bytes": 13036612,
+   "src_bitrate_kbps": 10429,
+   "resolution": "1280×720",
+   "codec": "h265",
+   "crf": 28,
+   "out_bytes": 2112472,
+   "savings_pct": 83.8,
+   "time_s": 11.27,
+   "psnr": 40.075824,
+   "ssim": 0.965155,
+   "status": "ok"
+  },
+  {
+   "file": "reportazh_smartfon.mp4",
+   "src_codec": "h264",
+   "src_bytes": 10356713,
+   "src_bitrate_kbps": 8285,
+   "resolution": "1280×720",
+   "codec": "h264",
+   "crf": 23,
+   "out_bytes": 6956147,
+   "savings_pct": 32.83,
+   "time_s": 3.33,
+   "psnr": 44.483058,
+   "ssim": 0.987875,
+   "status": "ok"
+  },
+  {
+   "file": "reportazh_smartfon.mp4",
+   "src_codec": "h264",
+   "src_bytes": 10356713,
+   "src_bitrate_kbps": 8285,
+   "resolution": "1280×720",
+   "codec": "h265",
+   "crf": 28,
+   "out_bytes": 1996475,
+   "savings_pct": 80.72,
+   "time_s": 9.42,
+   "psnr": 40.653093,
+   "ssim": 0.978679,
+   "status": "ok"
+  },
+  {
+   "file": "sport_match_highlights.mp4",
+   "src_codec": "h264",
+   "src_bytes": 26143114,
+   "src_bitrate_kbps": 20914,
+   "resolution": "1280×720",
+   "codec": "h264",
+   "crf": 23,
+   "out_bytes": 24242031,
+   "savings_pct": 7.27,
+   "time_s": 6.1,
+   "psnr": 41.268818,
+   "ssim": 0.97793,
+   "status": "ok"
+  },
+  {
+   "file": "sport_match_highlights.mp4",
+   "src_codec": "h264",
+   "src_bytes": 26143114,
+   "src_bitrate_kbps": 20914,
+   "resolution": "1280×720",
+   "codec": "h265",
+   "crf": 28,
+   "out_bytes": 2762357,
+   "savings_pct": 89.43,
+   "time_s": 12.42,
+   "psnr": 34.776724,
+   "ssim": 0.889864,
+   "status": "ok"
+  },
+  {
+   "file": "sport_match_highlights_v2.mp4",
+   "src_codec": "h264",
+   "src_bytes": 20797605,
+   "src_bitrate_kbps": 20797,
+   "resolution": "1280×720",
+   "codec": "h264",
+   "crf": 23,
+   "out_bytes": 17662782,
+   "savings_pct": 15.07,
+   "time_s": 5.02,
+   "psnr": 42.077552,
+   "ssim": 0.983238,
+   "status": "ok"
+  },
+  {
+   "file": "sport_match_highlights_v2.mp4",
+   "src_codec": "h264",
+   "src_bytes": 20797605,
+   "src_bitrate_kbps": 20797,
+   "resolution": "1280×720",
+   "codec": "h265",
+   "crf": 28,
+   "out_bytes": 1810349,
+   "savings_pct": 91.3,
+   "time_s": 9.35,
+   "psnr": 35.792647,
+   "ssim": 0.920584,
+   "status": "ok"
+  },
+  {
+   "file": "zastavka_titry.mpg",
+   "src_codec": "mpeg2video",
+   "src_bytes": 62511104,
+   "src_bitrate_kbps": 49958,
+   "resolution": "1280×720",
+   "codec": "h264",
+   "crf": 23,
+   "out_bytes": 181537,
+   "savings_pct": 99.71,
+   "time_s": 1.32,
+   "psnr": 56.238025,
+   "ssim": 0.998915,
+   "status": "ok"
+  },
+  {
+   "file": "zastavka_titry.mpg",
+   "src_codec": "mpeg2video",
+   "src_bytes": 62511104,
+   "src_bitrate_kbps": 49958,
+   "resolution": "1280×720",
+   "codec": "h265",
+   "crf": 28,
+   "out_bytes": 193275,
+   "savings_pct": 99.69,
+   "time_s": 4.41,
+   "psnr": 55.764133,
+   "ssim": 0.998741,
+   "status": "ok"
+  }
+ ],
+ "recommendations": [
+  {
+   "file": "arhiv_1998_ocifrovka.avi",
+   "rec": "h264",
+   "note": "Правило 3 — допустим только H.264 (H.265: качество 37.7 дБ < 38 дБ)"
+  },
+  {
+   "file": "efir_novosti_2026-03-14_master.mov",
+   "rec": "h264",
+   "note": "Правило 3 — допустим только H.264 (H.265: качество 37.9 дБ < 38 дБ)"
+  },
+  {
+   "file": "intervyu_hevc.mp4",
+   "rec": "h265",
+   "note": "Правило 3 — допустим только H.265 (H.264: экономия -24.1 % < 10 %)"
+  },
+  {
+   "file": "promo_letnyaya_kampaniya_2019.mp4",
+   "rec": "h265",
+   "note": "Правило 4 — H.265 экономит на 63.9 п. п. больше H.264 (порог 10 п. п.)"
+  },
+  {
+   "file": "reportazh_smartfon.mp4",
+   "rec": "h265",
+   "note": "Правило 4 — H.265 экономит на 47.9 п. п. больше H.264 (порог 10 п. п.)"
+  },
+  {
+   "file": "sport_match_highlights.mp4",
+   "rec": "keep",
+   "note": "Правило 2 — оставить исходный файл: H.264: экономия 7.3 % < 10 %; H.265: качество 34.8 дБ < 38 дБ"
+  },
+  {
+   "file": "sport_match_highlights_v2.mp4",
+   "rec": "h264",
+   "note": "Правило 3 — допустим только H.264 (H.265: качество 35.8 дБ < 38 дБ)"
+  },
+  {
+   "file": "zastavka_titry.mpg",
+   "rec": "h264",
+   "note": "Правило 4 — разница в экономии -0.0 п. п. меньше порога 10 п. п.: H.264 быстрее и совместимее"
+  }
+ ],
+ "metrics": {
+  "files_count": 10,
+  "total_bytes": 289945077,
+  "duplicate_bytes": 10356713,
+  "version_bytes": 26143114,
+  "dark_bytes": 13036612,
+  "expired_bytes": 13036612,
+  "inactive_bytes": 13036612,
+  "potential_savings_bytes": 188905777,
+  "K_dup": 0.03571956836501142,
+  "K_ver": 0.09016574542495163,
+  "K_dark": 0.04496234988669941,
+  "K_exp": 0.04496234988669941,
+  "K_comp": 0.19953722123687473,
+  "quality_issue_share": 0.2,
+  "share_empty": 0.2,
+  "share_invalid": 0.1,
+  "share_anomaly": 0.0,
+  "problem_count": 2,
+  "s": {
+   "opt": 0.34847737732067097,
+   "red": 0.9642804316349886,
+   "act": 0.9550376501133006,
+   "qual": 0.8
+  },
+  "weights": {
+   "opt": 0.4,
+   "red": 0.3,
+   "act": 0.2,
+   "qual": 0.1
+  },
+  "eco_index": 69.96826104414251,
+  "eco_index_equal": 76.694886476724,
+  "cost_month": 1.2831939439326525,
+  "energy_year": 0.0024450952365379203,
+  "e_tb_year": 2.774,
+  "waste_bytes": 212299102,
+  "waste_share": 0.7322045409310398,
+  "waste_cost_month": 0.9395604326426983,
+  "waste_energy_year": 0.0017903098352019201,
+  "age_avg_days": 73.0,
+  "age_max_days": 730,
+  "issue_counter": {
+   "не указан владелец": 1,
+   "не указана категория": 1,
+   "нет описания": 2,
+   "файл не прочитан FFprobe": 1
+  },
+  "distribution": {
+   "extension": {
+    "mov": 120868775,
+    "mp4": 88069554,
+    "mpg": 62511104,
+    "avi": 18495644
+   },
+   "codec": {
+    "prores": 120868775,
+    "h264": 80690757,
+    "mpeg2video": 62511104,
+    "mpeg4": 18495644,
+    "не определён": 4412934,
+    "hevc": 2965863
+   },
+   "category": {
+    "Эфирный выпуск": 123834638,
+    "Исходный материал": 67654145,
+    "Заставки и графика": 62511104,
+    "Архивный фонд": 18495644,
+    "Промо-ролик": 13036612,
+    "без категории": 4412934
+   },
+   "owner": {
+    "Редакция новостей": 144548064,
+    "Служба оформления эфира": 62511104,
+    "Спортивная редакция": 46940719,
+    "Отдел архивного фонда": 18495644,
+    "Промо-отдел": 13036612,
+    "не указан": 4412934
+   }
+  },
+  "recommendations": [
+   {
+    "title": "Удалить подтверждённые дубликаты",
+    "bytes": 10356713,
+    "detail": "1 файл(ов)-копий в 1 группах",
+    "cost": 0.04583513380587101,
+    "energy": 8.733774646048e-05
+   },
+   {
+    "title": "Перекодировать файлы по рекомендациям H.264 / H.265",
+    "bytes": 188905777,
+    "detail": "6 файл(ов); энергозатраты на перекодирование 0.0006 кВт·ч",
+    "cost": 0.8360298837572335,
+    "energy": 0.00159303486120992
+   },
+   {
+    "title": "Перевести неактуальные данные в архив / холодное хранение",
+    "bytes": 13036612,
+    "detail": "«тёмных» файлов: 1, с истёкшим сроком хранения: 1",
+    "cost": 0.05769541507959366,
+    "energy": 0.00010993722753152
+   },
+   {
+    "title": "Заполнить метаданные и исключить повреждённые файлы",
+    "bytes": 0,
+    "detail": "записей с проблемами качества: 2",
+    "cost": 0,
+    "energy": 0
+   },
+   {
+    "title": "Удалить устаревшие версии (после проверки)",
+    "bytes": 26143114,
+    "detail": "групп версий: 1; в индекс не входит, показывается справочно",
+    "cost": 0.1157001384794712,
+    "energy": 0.00022046383463743998
+   }
+  ],
+  "forecast": {
+   "total_bytes": 77645975,
+   "s": {
+    "opt": 1.0,
+    "red": 1.0,
+    "act": 1.0,
+    "qual": 0.8
+   },
+   "eco_index": 98.0,
+   "cost_month": 0.3436335112899542,
+   "energy_year": 0.000654785401336,
+   "saved_pct": 73.22045409310398
+  },
+  "opt_rows": [
+   {
+    "file": "arhiv_1998_ocifrovka.avi",
+    "codec": "h264",
+    "saved": 8858006
+   },
+   {
+    "file": "efir_novosti_2026-03-14_master.mov",
+    "codec": "h264",
+    "saved": 104874499
+   },
+   {
+    "file": "intervyu_hevc.mp4",
+    "codec": "h265",
+    "saved": 1348644
+   },
+   {
+    "file": "reportazh_smartfon.mp4",
+    "codec": "h265",
+    "saved": 8360238
+   },
+   {
+    "file": "sport_match_highlights_v2.mp4",
+    "codec": "h264",
+    "saved": 3134823
+   },
+   {
+    "file": "zastavka_titry.mpg",
+    "codec": "h264",
+    "saved": 62329567
+   }
+  ],
+  "dark": [
+   "promo_letnyaya_kampaniya_2019.mp4"
+  ],
+  "expired": [
+   "promo_letnyaya_kampaniya_2019.mp4"
+  ],
+  "duplicates": [
+   [
+    "reportazh_smartfon.mp4",
+    [
+     "reportazh_smartfon_kopiya.mp4"
+    ],
+    10356713
+   ]
+  ],
+  "versions": [
+   [
+    "sport_match_highlights",
+    [
+     "sport_match_highlights.mp4",
+     "sport_match_highlights_v2.mp4"
+    ],
+    26143114
+   ]
+  ],
+  "issues": {
+   "povrezhdennyi_fail.mp4": [
+    "не указан владелец",
+    "не указана категория",
+    "нет описания",
+    "файл не прочитан FFprobe"
+   ],
+   "sport_match_highlights_v2.mp4": [
+    "нет описания"
+   ]
+  }
+ }
+}

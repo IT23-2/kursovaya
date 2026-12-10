@@ -1,0 +1,8 @@
+{'id': 1, 'seconds': 7.7, 'flash': ['arhiv_1998_ocifrovka.avi: h264: 47.9 %, 2.5 с, PSNR 40.53 дБ; h265: 98.8 %, 3.2 с, PSNR 37.72 дБ. Рекомендация: h264.']}
+{'id': 2, 'seconds': 26.1, 'flash': ['efir_novosti_2026-03-14_master.mov: h264: 86.8 %, 6.2 с, PSNR 40.29 дБ; h265: 98.6 %, 12.2 с, PSNR 37.88 дБ. Рекомендация: h264.']}
+{'id': 3, 'seconds': 14.0, 'flash': ['intervyu_hevc.mp4: h264: -24.1 %, 2.7 с, PSNR 46.20 дБ; h265: 45.5 %, 8.4 с, PSNR 41.89 дБ. Рекомендация: h265.']}
+{'id': 5, 'seconds': 20.2, 'flash': ['promo_letnyaya_kampaniya_2019.mp4: h264: 19.9 %, 4.4 с, PSNR 44.39 дБ; h265: 83.8 %, 11.3 с, PSNR 40.08 дБ. Рекомендация: h265.']}
+{'id': 6, 'seconds': 16.4, 'flash': ['reportazh_smartfon.mp4: h264: 32.8 %, 3.3 с, PSNR 44.48 дБ; h265: 80.7 %, 9.4 с, PSNR 40.65 дБ. Рекомендация: h265.']}
+{'id': 8, 'seconds': 25.1, 'flash': ['sport_match_highlights.mp4: h264: 7.3 %, 6.1 с, PSNR 41.27 дБ; h265: 89.4 %, 12.4 с, PSNR 34.78 дБ. Рекомендация: keep.']}
+{'id': 9, 'seconds': 19.9, 'flash': ['sport_match_highlights_v2.mp4: h264: 15.1 %, 5.0 с, PSNR 42.08 дБ; h265: 91.3 %, 9.3 с, PSNR 35.79 дБ. Рекомендация: h264.']}
+{'id': 10, 'seconds': 7.5, 'flash': ['zastavka_titry.mpg: h264: 99.7 %, 1.3 с, PSNR 56.24 дБ; h265: 99.7 %, 4.4 с, PSNR 55.76 дБ. Рекомендация: h264.']}

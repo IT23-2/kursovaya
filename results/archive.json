@@ -1,0 +1,18 @@
+{
+ "retention_check": " <p>Переведено в архив: 1 (sport_match_highlights.mp4). Создано запросов на удаление: 0.</p> ",
+ "status": "archived",
+ "new_path": "/home/claude/kursovaya/archive/sport_match_highlights.mp4",
+ "snapshot": {
+  "label": "после автоматического перевода исходника в архив",
+  "id": 4,
+  "eco_index": 69.15,
+  "s_opt": 0.2912979352692455,
+  "s_red": 1.0,
+  "s_act": 1.0,
+  "s_qual": 0.75,
+  "total_bytes": 266551752,
+  "files": 8,
+  "cost": 1.1797,
+  "energy": 0.002248
+ }
+}
