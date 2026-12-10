@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Пользователи{% endblock %}
+{% block content %}
+<h1>Пользователи и роли</h1>
+<div class="actions"><a class="btn" href="{{ url_for('user_form') }}">Добавить пользователя</a></div>
+<div class="table-wrap"><table>
+  <tr><th>№</th><th>Логин</th><th>ФИО</th><th>E-mail (расшифрован)</th><th>Роль</th><th>Статус</th><th>Создан</th><th></th></tr>
+  {% for u in users %}<tr><td>{{ u.id }}</td><td>{{ u.login }}</td><td>{{ u.full_name }}</td><td>{{ decrypt(u.email_enc) or '—' }}</td>
+    <td>{{ u.role_name }}</td><td>{% if u.is_active %}<span class="badge good">активен</span>{% else %}<span class="badge bad">заблокирован</span>{% endif %}</td>
+    <td>{{ u.created_at|dt }}</td><td><a href="{{ url_for('user_form', uid=u.id) }}">Изменить</a></td></tr>{% endfor %}
+</table></div>
+<p class="small muted">Пароли хранятся только в виде хеша с солью (scrypt); e-mail хранится в БД в зашифрованном виде (Fernet).</p>
+{% endblock %}

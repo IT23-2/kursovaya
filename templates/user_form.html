@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Пользователь{% endblock %}
+{% block content %}
+<h1>{{ 'Пользователь ' ~ u.login if u else 'Новый пользователь' }}</h1>
+<form class="card" method="post" style="max-width:520px">
+  {% if not u %}<p><label>Логин</label><input type="text" name="login" maxlength="50" required></p>{% endif %}
+  <p><label>ФИО</label><input type="text" name="full_name" maxlength="100" value="{{ u.full_name if u else '' }}" required></p>
+  <p><label>E-mail (хранится зашифрованным)</label><input type="email" name="email" value="{{ email or '' }}"></p>
+  <p><label>Роль</label><select name="role">{% for k, v in ROLES.items() %}<option value="{{ k }}" {{ 'selected' if u and u.role==k }}>{{ v }}</option>{% endfor %}</select></p>
+  {% if u %}<p><label><input type="checkbox" name="is_active" value="1" {{ 'checked' if u.is_active }}> Учётная запись активна</label></p>{% endif %}
+  <p><label>{{ 'Новый пароль (оставьте пустым, чтобы не менять)' if u else 'Пароль (не короче 6 символов)' }}</label>
+    <input type="password" name="password" {{ '' if u else 'required' }}></p>
+  <button type="submit">Сохранить</button> <a class="btn secondary" href="{{ url_for('users') }}">Отмена</a>
+</form>
+{% endblock %}
