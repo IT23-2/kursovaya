@@ -8,7 +8,7 @@
   {% for c in categories %}<tr><td>{{ c.name }}</td><td class="num">{{ c.retention_days }}</td>
     <td>{{ 'перевести в архив (автоматически)' if c.expiry_action=='archive' else 'удалить (после подтверждения администратором)' }}</td><td class="small">{{ c.description or '' }}</td></tr>{% endfor %}</table>
   {% if current_user.role in ('admin','archivist') %}
-  <form method="post" style="margin-top:12px"><button>Проверить сроки хранения и применить правила</button></form>{% endif %}
+  <form method="post" style="margin-top:12px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Проверить сроки хранения и применить правила</button></form>{% endif %}
 </div>
 {% if result %}<div class="card"><h3>Результат проверки</h3>
   <p>Переведено в архив: {{ result.archived|length }}{% if result.archived %} ({{ result.archived|map(attribute='file_name')|join(', ') }}){% endif %}.
@@ -25,8 +25,8 @@
   {% for f in pending %}<tr><td><a href="{{ url_for('file_detail', fid=f.id) }}">{{ f.file_name }}</a></td><td class="num">{{ f.size_bytes|mb }}</td>
     <td>{{ f.category.name if f.category else '—' }}</td>
     <td>{% if current_user.role == 'admin' %}
-      <form class="inline" method="post" action="{{ url_for('lifecycle_decide', fid=f.id, action='confirm') }}" onsubmit="return confirm('Удалить файл с диска безвозвратно?')"><button class="danger">Подтвердить удаление</button></form>
-      <form class="inline" method="post" action="{{ url_for('lifecycle_decide', fid=f.id, action='reject') }}"><button class="secondary">Отклонить</button></form>
+      <form class="inline" method="post" action="{{ url_for('lifecycle_decide', fid=f.id, action='confirm') }}" onsubmit="return confirm('Удалить файл с диска безвозвратно?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger">Подтвердить удаление</button></form>
+      <form class="inline" method="post" action="{{ url_for('lifecycle_decide', fid=f.id, action='reject') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary">Отклонить</button></form>
       {% else %}<span class="muted">ожидает решения администратора</span>{% endif %}</td></tr>{% endfor %}
 </table></div>{% else %}<p class="muted">Запросов нет.</p>{% endif %}
 {% endblock %}

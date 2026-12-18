@@ -2,7 +2,7 @@
 {% block title %}{{ 'Редактирование' if f else 'Новый файл' }}{% endblock %}
 {% block content %}
 <h1>{{ 'Редактирование: ' ~ f.file_name if f else 'Добавить файл в реестр' }}</h1>
-<form class="card" method="post" style="max-width:640px">
+<form class="card" method="post" style="max-width:640px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   {% if not f %}<p><label>Полный путь к видеофайлу</label><input type="text" name="path" required placeholder="C:\MediaArchive\news\vypusk.mp4">
     <span class="small muted">Метаданные, SHA-256 и параметры видео будут прочитаны автоматически.</span></p>{% endif %}
   <p><label>Владелец (редакция, подразделение)</label><input type="text" name="owner" maxlength="100" value="{{ f.owner if f and f.owner else '' }}"></p>

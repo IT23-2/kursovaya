@@ -4,10 +4,11 @@
 <div class="card login-box">
   <h1>Вход в систему</h1>
   <p class="muted small">Система выбора алгоритма сжатия для медиаархива телерадиокомпании</p>
-  <form method="post">
+  <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <p><label>Логин</label><input type="text" name="login" required autofocus></p>
     <p><label>Пароль</label><input type="password" name="password" required></p>
     <button type="submit">Войти</button>
+    <a class="btn secondary" href="{{ url_for('register') }}">Регистрация</a>
   </form>
 </div>
 {% endblock %}

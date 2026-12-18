@@ -5,13 +5,15 @@ import secrets
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
-INSTANCE_DIR = BASE_DIR / "instance"      # файлы БД и ключи (не попадают в Git)
-OUTPUT_DIR = BASE_DIR / "outputs"         # результаты экспериментального сжатия
-BACKUP_DIR = BASE_DIR / "backups"         # резервные копии
-ARCHIVE_DIR = BASE_DIR / "archive"        # файлы, переведённые в архив по сроку хранения
+# Каталог рабочих данных; переменная MEDIA_ECO_DATA позволяет автотестам работать с временной папкой
+DATA_DIR = Path(os.environ.get("MEDIA_ECO_DATA", BASE_DIR))
+INSTANCE_DIR = DATA_DIR / "instance"      # файлы БД и ключи (не попадают в Git)
+OUTPUT_DIR = DATA_DIR / "outputs"         # результаты экспериментального сжатия
+BACKUP_DIR = DATA_DIR / "backups"         # резервные копии
+ARCHIVE_DIR = DATA_DIR / "archive"        # файлы, переведённые в архив по сроку хранения
 
 for d in (INSTANCE_DIR, OUTPUT_DIR, BACKUP_DIR, ARCHIVE_DIR):
-    d.mkdir(exist_ok=True)
+    d.mkdir(parents=True, exist_ok=True)
 
 DB_PATH = INSTANCE_DIR / "media_eco.sqlite3"
 NOSQL_PATH = INSTANCE_DIR / "nosql.json"

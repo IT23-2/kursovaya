@@ -6,8 +6,8 @@
   <p class="small muted">В копию входят видеофайлы реестра и файлы баз данных (SQLite, TinyDB); базы данных шифруются.
     Полная копия содержит все файлы, инкрементальная — только файлы, контрольная сумма которых изменилась после предыдущей копии.
     Манифест каждой копии (путь, размер, SHA-256) хранится в TinyDB.</p>
-  <form class="inline" method="post"><input type="hidden" name="action" value="full"><button>Создать полную копию</button></form>
-  <form class="inline" method="post"><input type="hidden" name="action" value="incremental"><button class="secondary">Создать инкрементальную копию</button></form>
+  <form class="inline" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="full"><button>Создать полную копию</button></form>
+  <form class="inline" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="incremental"><button class="secondary">Создать инкрементальную копию</button></form>
 </div>
 {% if items %}<div class="table-wrap"><table>
   <tr><th>№</th><th>Вид</th><th>Основана на</th><th>Каталог</th><th class="num">Файлов</th><th class="num">Объём, МБ</th><th>Шифрование БД</th><th>Целостность</th><th>Создана</th><th>Действия</th></tr>
@@ -16,7 +16,7 @@
     <td>{{ 'да' if b.is_encrypted else 'нет' }}</td>
     <td>{% if b.verified_ok is none %}<span class="muted">не проверялась</span>{% elif b.verified_ok %}<span class="badge good">в порядке</span>{% else %}<span class="badge bad">нарушена</span>{% endif %}</td>
     <td>{{ b.created_at|dt }}</td>
-    <td><form class="inline" method="post"><input type="hidden" name="action" value="verify"><input type="hidden" name="id" value="{{ b.id }}"><button class="secondary">Проверить</button></form>
-      <form class="inline" method="post" onsubmit="return confirm('Восстановить отсутствующие или повреждённые файлы из этой копии?')"><input type="hidden" name="action" value="restore"><input type="hidden" name="id" value="{{ b.id }}"><button>Восстановить</button></form></td></tr>{% endfor %}
+    <td><form class="inline" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="verify"><input type="hidden" name="id" value="{{ b.id }}"><button class="secondary">Проверить</button></form>
+      <form class="inline" method="post" onsubmit="return confirm('Восстановить отсутствующие или повреждённые файлы из этой копии?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="restore"><input type="hidden" name="id" value="{{ b.id }}"><button>Восстановить</button></form></td></tr>{% endfor %}
 </table></div>{% else %}<p class="muted">Копий пока нет.</p>{% endif %}
 {% endblock %}

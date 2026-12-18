@@ -28,14 +28,14 @@
     <div class="actions">
       <a class="btn secondary" href="{{ url_for('file_edit', fid=f.id) }}">Редактировать</a>
       {% if f.is_valid and f.status in ('active','archived') %}
-      <form class="inline" method="post" action="{{ url_for('file_compress', fid=f.id) }}"><button>Сжать H.264 и H.265</button></form>{% endif %}
+      <form class="inline" method="post" action="{{ url_for('file_compress', fid=f.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Сжать H.264 и H.265</button></form>{% endif %}
       {% if dup_group and dup_group.original.id != f.id and not f.duplicate_of_id %}
-      <form class="inline" method="post" action="{{ url_for('file_mark_duplicate', fid=f.id) }}">
+      <form class="inline" method="post" action="{{ url_for('file_mark_duplicate', fid=f.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="original_id" value="{{ dup_group.original.id }}"><button class="secondary">Подтвердить дубликат</button></form>{% endif %}
       {% if f.status == 'active' %}
-      <form class="inline" method="post" action="{{ url_for('file_archive', fid=f.id) }}"><button class="secondary">В архив</button></form>
-      <form class="inline" method="post" action="{{ url_for('file_request_delete', fid=f.id) }}"><button class="secondary">Запросить удаление</button></form>{% endif %}
-      <form class="inline" method="post" action="{{ url_for('file_delete', fid=f.id) }}" onsubmit="return confirm('Удалить запись из реестра? Файл на диске останется.')">
+      <form class="inline" method="post" action="{{ url_for('file_archive', fid=f.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary">В архив</button></form>
+      <form class="inline" method="post" action="{{ url_for('file_request_delete', fid=f.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary">Запросить удаление</button></form>{% endif %}
+      <form class="inline" method="post" action="{{ url_for('file_delete', fid=f.id) }}" onsubmit="return confirm('Удалить запись из реестра? Файл на диске останется.')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button class="danger">Удалить запись</button></form>
     </div>{% endif %}
   </div>

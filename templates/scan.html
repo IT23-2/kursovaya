@@ -2,7 +2,7 @@
 {% block title %}Сканирование{% endblock %}
 {% block content %}
 <h1>Подключение каталога и сканирование</h1>
-<form class="card" method="post" style="max-width:720px">
+<form class="card" method="post" style="max-width:720px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <p><label>Каталог с видеофайлами (обходится вместе с подпапками)</label>
     <input type="text" name="root" required placeholder="C:\MediaArchive" value="{{ request.form.root or '' }}"></p>
   <p class="small muted">Для каждого файла с расширением {{ '.mp4, .mov, .mkv, .avi, .mxf, .mpg, .ts…' }} читаются сведения файловой системы,

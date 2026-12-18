@@ -9,7 +9,7 @@
       · шкала: ≥ 80 высокая, 60–79 средняя, &lt; 60 низкая</div>
     <p class="small muted">При равных весах (0,25): {{ r.eco_index_equal|num(1) }}. Прогноз после мер: <b>{{ r.forecast.eco_index|num(1) }}</b>.</p>
     {% if current_user.role in ('admin','archivist') %}
-    <form method="post"><button type="submit">Сохранить снимок метрик</button></form>{% endif %}
+    <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Сохранить снимок метрик</button></form>{% endif %}
   </div>
   <div class="card"><h3>Оценки групп (0 — плохо, 1 — хорошо)</h3>
     <table>

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Регистрация{% endblock %}
+{% block content %}
+<div class="card login-box">
+  <h1>Регистрация</h1>
+  <p class="muted small">Новая учётная запись получает роль «Аудитор» (просмотр данных и отчётов).
+    Права сотрудника архива или администратора назначает администратор.</p>
+  <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p><label>Логин (латиница, цифры, _ . -)</label><input type="text" name="login" maxlength="50" required autofocus></p>
+    <p><label>ФИО</label><input type="text" name="full_name" maxlength="100" required></p>
+    <p><label>E-mail (хранится зашифрованным)</label><input type="email" name="email"></p>
+    <p><label>Пароль (не короче 6 символов)</label><input type="password" name="password" required></p>
+    <p><label>Повторите пароль</label><input type="password" name="password2" required></p>
+    <button type="submit">Зарегистрироваться</button>
+    <a class="btn secondary" href="{{ url_for('login') }}">Ко входу</a>
+  </form>
+</div>
+{% endblock %}

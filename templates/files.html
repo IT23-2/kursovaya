@@ -35,7 +35,7 @@
   <span class="muted" style="align-self:center">Найдено записей: {{ page.total }}</span>
 </div>
 {% if page.items %}
-<form method="post" action="{{ url_for('compress_batch') }}">
+<form method="post" action="{{ url_for('compress_batch') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 <div class="table-wrap"><table>
   <tr>{% if current_user.role in ('admin','archivist') %}<th></th>{% endif %}
     <th>{{ sort_link('id','№') }}</th><th>{{ sort_link('name','Имя файла') }}</th><th class="num">{{ sort_link('size','Объём, МБ') }}</th>

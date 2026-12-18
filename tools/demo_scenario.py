@@ -19,6 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app import app  # noqa: E402
+app.config["WTF_CSRF_ENABLED"] = False  # тестовый клиент отправляет формы без токена CSRF
 from models import Backup, Experiment, MediaFile, MetricSnapshot, db  # noqa: E402
 
 RESULTS = Path(__file__).resolve().parent.parent / "results"

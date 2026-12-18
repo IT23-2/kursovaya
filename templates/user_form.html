@@ -2,7 +2,7 @@
 {% block title %}Пользователь{% endblock %}
 {% block content %}
 <h1>{{ 'Пользователь ' ~ u.login if u else 'Новый пользователь' }}</h1>
-<form class="card" method="post" style="max-width:520px">
+<form class="card" method="post" style="max-width:520px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   {% if not u %}<p><label>Логин</label><input type="text" name="login" maxlength="50" required></p>{% endif %}
   <p><label>ФИО</label><input type="text" name="full_name" maxlength="100" value="{{ u.full_name if u else '' }}" required></p>
   <p><label>E-mail (хранится зашифрованным)</label><input type="email" name="email" value="{{ email or '' }}"></p>

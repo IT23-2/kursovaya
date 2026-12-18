@@ -6,11 +6,13 @@
 import csv
 import io
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 
 from flask import (Flask, Response, abort, flash, redirect, render_template, request, url_for)
 from flask_login import LoginManager, current_user, login_required, login_user, logout_user
+from flask_wtf.csrf import CSRFError, CSRFProtect
 from sqlalchemy import or_
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -27,8 +29,10 @@ from security import decrypt_text, encrypt_text, log_action, role_required
 
 app = Flask(__name__)
 app.config.update(SQLALCHEMY_DATABASE_URI=f"sqlite:///{DB_PATH}", SECRET_KEY=flask_secret_key(),
-                  SQLALCHEMY_TRACK_MODIFICATIONS=False)
+                  SQLALCHEMY_TRACK_MODIFICATIONS=False,
+                  WTF_CSRF_TIME_LIMIT=None)  # токен CSRF действует, пока действует сессия
 db.init_app(app)
+csrf = CSRFProtect(app)  # каждая POST-форма передаёт скрытый токен csrf_token
 
 login_manager = LoginManager(app)
 login_manager.login_view = "login"
@@ -67,6 +71,12 @@ def forbidden(e):
     return render_template("error.html", code=403, message="Недостаточно прав для этого действия."), 403
 
 
+@app.errorhandler(CSRFError)
+def csrf_error(e):
+    return render_template("error.html", code=400, message="Форма устарела или отправлена не со страницы системы "
+                                                            "(не прошла проверку CSRF). Обновите страницу и повторите."), 400
+
+
 @app.errorhandler(404)
 def not_found(e):
     return render_template("error.html", code=404, message="Страница или запись не найдена."), 404
@@ -102,6 +112,33 @@ def login():
             log_action("login_failed", "users", None, f"логин: {request.form.get('login', '')[:50]}", user_id=None)
             flash("Неверный логин или пароль.", "error")
     return render_template("login.html")
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    """Самостоятельная регистрация. Новый пользователь получает роль «Аудитор» (только просмотр);
+    более широкие права назначает администратор на странице «Пользователи»."""
+    if request.method == "POST":
+        f = request.form
+        login_ = f.get("login", "").strip()
+        if not re.fullmatch(r"[A-Za-z0-9_.-]{3,50}", login_):
+            flash("Логин: 3–50 латинских букв, цифр или символов _ . -", "error")
+        elif len(f.get("password", "")) < 6:
+            flash("Пароль должен быть не короче 6 символов.", "error")
+        elif f.get("password") != f.get("password2"):
+            flash("Пароли не совпадают.", "error")
+        elif User.query.filter_by(login=login_).first():
+            flash("Такой логин уже занят.", "error")
+        else:
+            u = User(login=login_, password_hash=generate_password_hash(f["password"]),
+                     full_name=f.get("full_name", "").strip()[:100] or login_, role="auditor",
+                     email_enc=encrypt_text(f.get("email", "").strip()) if f.get("email") else None)
+            db.session.add(u)
+            db.session.commit()
+            log_action("register", "users", u.id, f"самостоятельная регистрация: {login_} (роль auditor)", user_id=u.id)
+            flash("Регистрация выполнена. Войдите в систему; права расширяет администратор.", "ok")
+            return redirect(url_for("login"))
+    return render_template("register.html")
 
 
 @app.route("/logout")

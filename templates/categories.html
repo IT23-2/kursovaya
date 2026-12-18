@@ -5,7 +5,7 @@
 <div class="table-wrap"><table>
   <tr><th>Название</th><th class="num">Срок, дней</th><th>Действие</th><th>Описание</th><th></th></tr>
   {% for c in categories %}
-  <tr><form method="post"><input type="hidden" name="id" value="{{ c.id }}">
+  <tr><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ c.id }}">
     <td><input type="text" name="name" value="{{ c.name }}" required></td>
     <td><input type="number" name="retention_days" value="{{ c.retention_days }}" min="1" required></td>
     <td><select name="expiry_action"><option value="archive" {{ 'selected' if c.expiry_action=='archive' }}>в архив</option>
@@ -13,7 +13,7 @@
     <td><input type="text" name="description" value="{{ c.description or '' }}"></td>
     <td><button>Сохранить</button></td></form></tr>
   {% endfor %}
-  <tr><form method="post">
+  <tr><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <td><input type="text" name="name" placeholder="Новая категория" required></td>
     <td><input type="number" name="retention_days" min="1" required></td>
     <td><select name="expiry_action"><option value="archive">в архив</option><option value="delete">удалить</option></select></td>
