@@ -1,7 +1,7 @@
 {
  "retention_check": " <p>Переведено в архив: 1 (sport_match_highlights.mp4). Создано запросов на удаление: 0.</p> ",
  "status": "archived",
- "new_path": "/home/claude/kursovaya/archive/sport_match_highlights.mp4",
+ "new_path": "archive/sport_match_highlights.mp4",
  "snapshot": {
   "label": "после автоматического перевода исходника в архив",
   "id": 4,
